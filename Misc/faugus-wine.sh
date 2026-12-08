@@ -113,7 +113,7 @@ NEW_ENTRY=$("$JD" -n \
     --arg post     "$POSTL" \
     '{
         gameid:          $gameid,
-        title:           $name,
+        title:           $title,
         path:            $exe,
         prefix:          $prefix,
         game_arguments:  $gargs,
