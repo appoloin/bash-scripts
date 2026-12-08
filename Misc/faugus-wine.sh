@@ -118,6 +118,8 @@ NEW_ENTRY=$("$JD" -n \
         prefix:          $prefix,
         game_arguments:  $gargs,
         launch_arguments:$largs,
+        gamemode:        true,
+        no_sleep:        true,
         gpu:             "",
         pre_launch:      $pre,
         post_launch:     $post,
