@@ -17,6 +17,7 @@
 
 set -euo pipefail
 
+
 usage() {
     grep '^#' "$0" | tail -n +2 | head -n 11 | sed 's/^# \{0,1\}//'
     exit 1
@@ -27,6 +28,10 @@ error() {
     zenity --notification --text="$1"
     exit 1; 
 }
+
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+JD="$SCRIPT_DIR/jq-linux-amd64"
 
 NAME="" EXE="" PREFIX="" GARGS="" LARGS="" PREL="" POSTL="" GAMEID=""
 
@@ -68,7 +73,7 @@ if [[ -z "$PREFIX" ]]; then
 fi
 
 #check for jq
-command -v ./jq-linux-amd64 >/dev/null || error "jq is required (install with your package manager)."
+command -v "$JD" >/dev/null || error "jq is required (install with your package manager)."
 
 #Fuagus Data paths
 BASE="${XDG_DATA_HOME:-$HOME/.var/app/io.github.Faugus.faugus-launcher/data}/faugus-launcher"
@@ -85,19 +90,19 @@ cp "$GAMES_JSON" "$GAMES_JSON.bak.$(date +%s)"
 
 
 #Inspect the schema of an existing entry so field names match
-TEMPLATE=$(./jq-linux-amd64  -c '.[0] // empty' "$GAMES_JSON")
+TEMPLATE=$("$JD" -c '.[0] // empty' "$GAMES_JSON")
 if [[ -n "$TEMPLATE" ]]; then
     echo "Using field schema from existing first entry:"
-    echo "  $(./jq-linux-amd64 -r 'keys | join(", ")' <<<"$TEMPLATE")"
+    echo "  $("$JD" -r 'keys | join(", ")' <<<"$TEMPLATE")"
 else
     echo "Warning: games.json is empty; using minimal default fields." >&2
 fi
 
 #check for dup
-./jq-linux-amd64 -e --arg id "$GAMEID" 'map(select(.gameid == $id)) | length == 0' "$GAMES_JSON" \
+"$JD" -e --arg id "$GAMEID" 'map(select(.gameid == $id)) | length == 0' "$GAMES_JSON" \
     || { error "Game $GAMEID already exists"; }
 
-NEW_ENTRY=$(./jq-linux-amd64 -n \
+NEW_ENTRY=$("$JD" -n \
     --arg gameid   "$GAMEID" \
     --arg title    "$NAME" \
     --arg exe      "$EXE" \
@@ -122,5 +127,5 @@ NEW_ENTRY=$(./jq-linux-amd64 -n \
 
 
 # Insert and write back 
-./jq-linux-amd64 --argjson game "$NEW_ENTRY" '. + [$game]' "$GAMES_JSON" > "$GAMES_JSON.tmp"
+"$JD" --argjson game "$NEW_ENTRY" '. + [$game]' "$GAMES_JSON" > "$GAMES_JSON.tmp"
 mv "$GAMES_JSON.tmp" "$GAMES_JSON"
