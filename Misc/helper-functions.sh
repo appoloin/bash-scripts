@@ -1,3 +1,9 @@
+#!/bin/bash
+
+#Collection of help functions
+
+
+
 #extract archive  
 #"$1" Archive Path
 #"S2" Output Path
