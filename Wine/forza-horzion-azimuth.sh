@@ -205,9 +205,6 @@ main(){
     rm -f -r "$GAME_EXE_PATH/Azimuth"
 
 
-    #Create ES_DE launch file with engine code
-  #  echo -e "#!/bin/bash\n\n$UMU_RUN $GAME_EXE_PATH/$ENGINE_EXE" > "$ROMs_FOLDER/$SHORTCUT_FILE_NAME"
-
     zenity --notification --text="Game install complete" --title="Game Install"
 }
 
