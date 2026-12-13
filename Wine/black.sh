@@ -17,7 +17,6 @@ GAME_NAME="Black"
 GAME_ID="black"
 WINETRICKS=""
 FLATPAK_ID="io.github.Faugus.faugus-launcher"
-LIBRARY="$HOME/.var/app/$FLATPAK_ID/config/games.json"
 UMU_RUN="$HOME/.var/app/$FLATPAK_ID/data/faugus-launcher/umu-run"
 ENGINE_URL="https://www.dropbox.com/scl/fi/cofaydzpu6d285xou444d/BLACK-XBERecompV3.zip?rlkey=7q5lixim66yj5t2bpysln7utf&st=2g4tg8ml&dl=1"
 ENGINE_NAME="BLACK-XBERecomp.zip"
@@ -162,12 +161,7 @@ main(){
 
     # Run winetricks 
     if [ -n  "$WINETRICKS" ]; then
-        "$UMU_RUN" winetricks "$WINETRICKS"
-        if [ $? -ne 0 ]; then
-            echo "Error runnung installer"
-            zenity --notification --text="Error install installing winetricks" --title="Game Install"
-            exit 1
-        fi
+        "$UMU_RUN" winetricks $WINETRICKS
     fi
 
     #Download Engine and Extract

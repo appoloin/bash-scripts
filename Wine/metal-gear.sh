@@ -19,7 +19,6 @@ GAME_ID="metal-gear"
 GAME_EXE_PATH="$WINEPREFIX/drive_c/GOG Games/Metal Gear/Launch Metal Gear.lnk"
 WINETRICKS=""
 FLATPAK_ID="io.github.Faugus.faugus-launcher"
-LIBRARY="$HOME/.var/app/$FLATPAK_ID/config/games.json"
 UMU_RUN="$HOME/.var/app/$FLATPAK_ID/data/faugus-launcher/umu-run"
 
 export PROTONPATH="$HOME/.local/share/Steam/compatibilitytools.d/Proton-CachyOS Latest"
@@ -79,12 +78,7 @@ main(){
 
     # Run winetricks 
     if [ -n  "$WINETRICKS" ]; then
-        "$UMU_RUN" winetricks "$WINETRICKS"
-        if [ $? -ne 0 ]; then
-            echo "Error runnung installer"
-            zenity --notification --text="Error install installing winetricks" --title="Game Install"
-            exit 1
-        fi
+        "$UMU_RUN" winetricks $WINETRICKS
     fi
 
 

@@ -18,8 +18,11 @@ GAME_NAME="Watch_Dogs"
 GAME_ID="watch-dogs"
 WINETRICKS="dotnet40"
 FLATPAK_ID="io.github.Faugus.faugus-launcher"
-LIBRARY="$HOME/.var/app/$FLATPAK_ID/config/games.json"
 UMU_RUN="$HOME/.var/app/$FLATPAK_ID/data/faugus-launcher/umu-run"
+FAUGUS_FUNCTIONS_URL="https://raw.githubusercontent.com/appoloin/bash-scripts/refs/heads/main/Misc/faugus-wine.sh"
+FAUGUS_FUNCTIONS_NAME="faugus-wine.sh"
+JD_URL="https://www.dropbox.com/scl/fi/ar8imjh9n0pur72psqet9/jq-linux-amd64?rlkey=v5ila69aijosozjvgj5jdb4ue&st=95ic9b1x&dl=1"
+JD_NAME="jq-linux-amd64"
 
 export PROTONPATH="$HOME/.local/share/Steam/compatibilitytools.d/Proton-CachyOS Latest"
 export WINEPREFIX="$HOME/Games/$GAME_ID"
@@ -145,18 +148,38 @@ main(){
         exit 1
     fi
 
+
+    #download help functions
+    mkdir -p "$WINEPREFIX"
+    zenity --notification --text="Downloading Helper Functions from Github" --title="Game Install"
+
+    download_file "$JD_URL"  "$WINEPREFIX" "$JD_NAME"
+    # Check if wget succeeded
+    if [ $? -ne 0 ]; then
+        echo "Failed to download: '$JD_URL'"
+        zenity --error --text="Error: Conf download failed \n$JD_URL"
+        exit 1
+    fi
+    chmod +x "$WINEPREFIX/$JD_NAME"    
+
+    download_file "$FAUGUS_FUNCTIONS_URL"  "$WINEPREFIX" "$FAUGUS_FUNCTIONS_NAME"
+    # Check if wget succeeded
+    if [ $? -ne 0 ]; then
+        echo "Failed to download: '$FAUGUS_FUNCTIONS_URL'"
+        zenity --error --text="Error: Conf download failed \n$FAUGUS_FUNCTIONS_URL"
+        exit 1
+    fi
+    chmod +x "$WINEPREFIX/$FAUGUS_FUNCTIONS_NAME"    
+    source "$WINEPREFIX/$FAUGUS_FUNCTIONS_NAME"
+
+
     zenity --notification --text="Running Wine & Winetricks" --title="Game Install"
     #Create Prefix
     "$UMU_RUN" ""
 
     # Run winetricks 
     if [ -n  "$WINETRICKS" ]; then
-        "$UMU_RUN" winetricks "$WINETRICKS"
-        if [ $? -ne 0 ]; then
-            echo "Error runnung installer"
-            zenity --notification --text="Error install installing winetricks" --title="Game Install"
-            exit 1
-        fi
+        "$UMU_RUN" winetricks $WINETRICKS
     fi
 
 
@@ -174,6 +197,13 @@ main(){
         zenity --notification --text="Error Running installer" --title="Game Install"
         exit 1
     fi
+
+    # Update Faugus Launcher
+    $WINEPREFIX/$FAUGUS_FUNCTIONS_NAME --name "$GAME_NAME" \
+                                       --game_id "$GAME_ID" \
+                                       --prefix "$WINEPREFIX" \
+                                       --exe "$GAME_EXE_PATH/$GAME_EXE" \
+                                       --game_args "$GAME_ARGS"
 
 
 

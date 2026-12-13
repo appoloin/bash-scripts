@@ -17,7 +17,6 @@ GAME_NAME="forza-horizon-azimuth"
 GAME_ID="forza-horizon-azimuth"
 WINETRICKS=""
 FLATPAK_ID="io.github.Faugus.faugus-launcher"
-LIBRARY="$HOME/.var/app/$FLATPAK_ID/config/games.json"
 UMU_RUN="$HOME/.var/app/$FLATPAK_ID/data/faugus-launcher/umu-run"
 ENGINE_URL="https://www.dropbox.com/scl/fi/g0td69hc3tl176wswfcyu/azimuth-windows-1-0-4.zip?rlkey=l1o2dee25i7e8vuimevdi6qzg&st=tr219zm9&dl=1"
 ENGINE_NAME="azimuth-windows.zip"
@@ -26,9 +25,6 @@ ENGINE_EXE="azimuth.exe"
 ENGINE_URL="https://www.dropbox.com/scl/fi/dgw81anv3l2zsrbmky3p3/Forza_XB1_Extra_Options_0.6.1-Azimuth.zip?rlkey=rwm3axzxuv963x5z219ur2igo&st=da6wflhn&dl=1"
 EXTRAS_NAME="azimuth-extras.zip"
 FILE_FILTER="Azimuth"
-ROMs_FOLDER="$HOME/Games/ROMs/ports"
-SHORTCUT_FILE_NAME="$GAME_NAME.sh"
-
 
 export PROTONPATH="$HOME/.local/share/Steam/compatibilitytools.d/Proton-CachyOS Latest"
 export WINEPREFIX="$HOME/Games/$GAME_ID"
@@ -165,12 +161,7 @@ main(){
 
     # Run winetricks 
     if [ -n  "$WINETRICKS" ]; then
-        "$UMU_RUN" winetricks "$WINETRICKS"
-        if [ $? -ne 0 ]; then
-            echo "Error runnung installer"
-            zenity --notification --text="Error install installing winetricks" --title="Game Install"
-            exit 1
-        fi
+        "$UMU_RUN" winetricks $WINETRICKS
     fi
 
     #Download Engine and Extract
