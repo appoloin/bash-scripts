@@ -23,7 +23,6 @@ ENGINE_NAME="BLACK-XBERecomp.zip"
 ENGINE_EXE="BLACK.exe"
 FILE_FILTER=""
 ROMs_FOLDER="$HOME/Games/ROMs/ports"
-SHORTCUT_FILE_NAME="$GAME_NAME.sh"
 
 
 export PROTONPATH="$HOME/.local/share/Steam/compatibilitytools.d/Proton-CachyOS Latest"
@@ -182,9 +181,6 @@ main(){
         exit 1
     fi
 
-
-    #Create ES_DE launch file with engine code
-  #  echo -e "#!/bin/bash\n\n$UMU_RUN $GAME_EXE_PATH/$ENGINE_EXE" > "$ROMs_FOLDER/$SHORTCUT_FILE_NAME"
 
     zenity --notification --text="Game install complete" --title="Game Install"
 }
