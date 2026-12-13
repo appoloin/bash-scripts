@@ -13,6 +13,11 @@
 #              4: Update Faugus Library metadata
 
 
+FAUGUS_FUNCTIONS_URL="https://raw.githubusercontent.com/appoloin/bash-scripts/refs/heads/main/Misc/faugus-wine.sh"
+FAUGUS_FUNCTIONS_NAME="faugus-wine.sh"
+JD_URL="https://www.dropbox.com/scl/fi/ar8imjh9n0pur72psqet9/jq-linux-amd64?rlkey=v5ila69aijosozjvgj5jdb4ue&st=95ic9b1x&dl=1"
+JD_NAME="jq-linux-amd64"
+
 #Constants
 GAME_NAME="Bad Mojo"
 GAME_ID="bad_mojo"
@@ -21,6 +26,8 @@ GAME_EXE_PATH="$WINEPREFIX/drive_c/GOG Games/Bad Mojo/Launch Bad Mojo.lnk"
 WINETRICKS=""
 FLATPAK_ID="io.github.Faugus.faugus-launcher"
 UMU_RUN="$HOME/.var/app/$FLATPAK_ID/data/faugus-launcher/umu-run"
+GAME_ARGS="" 
+LAUNCHER_ARGS=""
 
 export PROTONPATH="$HOME/.local/share/Steam/compatibilitytools.d/Proton-CachyOS Latest"
 export WINEPREFIX="$HOME/Games/$GAME_ID"
@@ -65,6 +72,26 @@ main(){
         exit 1
     fi
 
+    # Update Faugus Launcher
+    download_file "$JD_URL"  "$WINEPREFIX" "$JD_NAME"
+    # Check if wget succeeded
+    if [ $? -ne 0 ]; then
+        echo "Failed to download: '$JD_URL'"
+        zenity --error --text="Error: Conf download failed \n$JD_URL"
+        exit 1
+    fi
+    chmod +x "$WINEPREFIX/$JD_NAME"    
+
+    download_file "$FAUGUS_FUNCTIONS_URL"  "$WINEPREFIX" "$FAUGUS_FUNCTIONS_NAME"
+    # Check if wget succeeded
+    if [ $? -ne 0 ]; then
+        echo "Failed to download: '$FAUGUS_FUNCTIONS_URL'"
+        zenity --error --text="Error: Conf download failed \n$FAUGUS_FUNCTIONS_URL"
+        exit 1
+    fi
+    chmod +x "$WINEPREFIX/$FAUGUS_FUNCTIONS_NAME"    
+
+
 
     select_exe_installer  #Get Installer location
     if [ $? -ne 0 ]; then
@@ -91,6 +118,14 @@ main(){
         zenity --notification --text="Error Running installer" --title="Game Install"
         exit 1
     fi
+
+    $WINEPREFIX/$FAUGUS_FUNCTIONS_NAME --name "$GAME_NAME" \
+                                       --game_id "$GAME_ID" \
+                                       --prefix "$WINEPREFIX" \
+                                       --exe "$GAME_EXE_PATH" \
+                                       --game_args "$GAME_ARGS" \
+                                       --launcher_args "$LAUNCHER_ARGS"
+
 
 
     zenity --notification --text="Game install complete" --title="Game Install"
